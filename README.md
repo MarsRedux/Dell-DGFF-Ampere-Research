@@ -1,160 +1,297 @@
 
 # Dell DGFF Ampere Research
 
-Independent, community-driven hardware research investigating Dell's
-proprietary Dell Graphics Form Factor (DGFF) GPU modules, with an initial
-focus on NVIDIA Ampere-generation workstation graphics cards.
+**What if we could take a removable GPU out of a Dell laptop and use it as a graphics or compute accelerator in a regular desktop computer?**
 
-## Project Objective
+That is the idea behind this project.
 
-Investigate the feasibility of operating Dell DGFF GPU modules outside
-their original mobile workstation platforms using a custom desktop
-PCI Express adapter.
+Dell produced several generations of mobile workstations with removable, proprietary graphics cards known as DGFF (Dell Graphics Form Factor) modules. Many of these cards contain capable NVIDIA GPUs with substantial amounts of dedicated VRAM, yet their usefulness is largely limited to the laptops they were originally designed for.
 
-The intended applications include:
+This repository is an attempt to change that through open research, experimentation, and community collaboration.
 
-- General-purpose GPU computing
-- Machine learning and inference
-- Scientific computing
-- Hardware reuse and repair
-- Affordable workstation acceleration
-- Multi-GPU compute systems
-- Reduction of electronic waste
+The initial focus is on NVIDIA Ampere-generation DGFF modules used in the Dell Precision 7560 and 7760, particularly the RTX A3000, RTX A4000, and RTX A5000 Laptop GPUs.
 
-This is an independent research project, not a finished adapter design
-or a commercially supported product.
+There is no working desktop adapter from this project yet. The goal is to determine whether one can be developed and to make everything we learn along the way freely available.
+
+## Why This Project Exists
+
+Building a capable workstation has become increasingly difficult to justify financially. Between the cost of GPUs, system memory, and other components, putting together a machine for local AI, machine learning, scientific computing, or even general experimentation can quickly become expensive.
+
+At the same time, used workstation laptop GPUs sometimes appear on the secondary market for considerably less than conventional desktop graphics cards with similar memory capacities.
+
+The RTX A5000 Laptop GPU, for example, has 16 GB of dedicated VRAM. That is a potentially useful amount of memory for local AI inference and other computational workloads. Unfortunately, purchasing one of these modules does not mean you can simply install it in a desktop PCIe slot.
+
+The GPU itself is capable hardware. The problem is understanding and adapting the proprietary interface surrounding it.
+
+These modules could potentially offer a more affordable route to GPU acceleration if we can establish how to operate them independently.
+
+Imagine being able to purchase a retired workstation GPU, install it on an open-source PCIe adapter, provide appropriate power and cooling, and use it inside an ordinary desktop or server.
+
+That would open up some interesting possibilities:
+
+- Affordable GPU acceleration for desktop computers and servers.
+- Lower-cost access to larger amounts of VRAM.
+- More accessible local AI and machine learning.
+- Multi-GPU computing using repurposed workstation hardware.
+- Reuse of functional GPUs from damaged or retired laptops.
+- Reduced electronic waste.
+- More affordable hardware for students, researchers, and enthusiasts.
+
+Whether this is technically and economically practical remains to be seen.
+
+Rather than leave the question unanswered, this project exists to investigate it openly.
+
+## A Community Effort
+
+I am a hardware enthusiast, not a professional electrical engineer or GPU designer. My experience is limited compared with many of the people who work with these systems professionally, but I have access to a functioning reference workstation and am willing to collect evidence, perform tests, document findings, and share what I learn.
+
+I do not expect to solve every part of this problem alone.
+
+Someone with PCB repair experience might recognize a connector that I cannot identify. Someone familiar with PCI Express might understand the signal routing. Someone with embedded systems experience might recognize an initialization requirement. Another person might have a damaged motherboard or spare DGFF module available for investigation.
+
+Individually, these observations might seem insignificant. Together, they could provide enough information to make a functional desktop adapter possible.
+
+That is what I hope this repository can become: a shared place where people interested in repurposing laptop GPUs can combine their knowledge rather than repeatedly investigate the same problems in isolation.
+
+There is no financial compensation, donation, sponsorship, royalty, or participation fee being requested.
+
+The research is intended to be open, freely accessible, and useful to anyone interested in advancing it.
 
 ## Reference Hardware
 
-The initial research platform is a functioning Dell Precision 7760.
+The initial research is being conducted using a functioning Dell Precision 7760 equipped with an NVIDIA RTX A4000 Laptop GPU.
+
+This provides a known working configuration against which future findings, hardware revisions, and experimental adapter designs can be compared.
 
 | Component | Reference hardware |
 |---|---|
 | Workstation | Dell Precision 7760 |
-| Motherboard | 0H3D01, revision A01 |
+| Motherboard | 0H3D01 |
+| Motherboard revision | A01 |
 | Processor | Intel Core i9-11950H |
-| GPU | NVIDIA RTX A4000 Laptop GPU |
+| Integrated graphics | Intel UHD Graphics |
+| Discrete GPU | NVIDIA RTX A4000 Laptop GPU |
 | GPU architecture | NVIDIA Ampere |
 | GPU memory | 8 GiB |
 | Memory interface | 256-bit |
 | Streaming multiprocessors | 40 |
 | L2 cache | 4 MiB |
 | Observed PCIe connection | PCIe 4.0 x8 |
-| Maximum reported link capability | PCIe 4.0 x16 |
+| Maximum reported PCIe capability | PCIe 4.0 x16 |
 | CUDA compute capability | 8.6 |
 | CUDA Driver API | 13.5 |
 | Default reported GPU power limit | 115 W |
 | Maximum reported GPU power limit | 130 W |
 
-## Research Findings
+Detailed hardware identifiers, firmware versions, PCIe topology, test methodology, and experimental results are available in the reference platform documentation.
 
-The following capabilities have been experimentally verified within
-the original Dell Precision 7760 platform:
+[View the Precision 7760 Reference Baseline](docs/platforms/precision-7760/baseline.md)
 
-- Standard PCIe device enumeration
-- Graphics and audio multifunction enumeration
-- Upstream Intel PEG10 PCIe controller identification
-- PCIe 4.0 x8 link negotiation
-- Agreement between NVIDIA-SMI and Windows PCIe properties
-- NVIDIA driver initialization
-- CUDA context creation
-- Bidirectional GPU memory transfers
-- SHA-256 memory transfer integrity
-- Device memory fill and verification
-- Custom PTX kernel compilation and execution
-- 8192 verified integer computation results with zero mismatches
-- Successful CUDA resource cleanup
+## Potential GPU Candidates
 
-The discrete GPU reported no active display in the telemetry samples
-collected before and after the CUDA validation tests.
+The following Ampere-generation laptop GPUs are of particular interest.
 
-These findings establish a reference baseline for future experimental
-hardware and adapter validation.
+| GPU | Dedicated VRAM | Research status |
+|---|---:|---|
+| NVIDIA RTX A3000 Laptop GPU | 6 GB | Reference data needed |
+| NVIDIA RTX A4000 Laptop GPU | 8 GB | Initial testing completed |
+| NVIDIA RTX A5000 Laptop GPU | 16 GB | Reference data needed |
 
-They do not establish independent desktop compatibility, physical
-connector assignments, or standalone headless operation outside
-the original Dell workstation.
+These are candidate GPU models, not a confirmed compatibility list.
+
+The RTX A5000 is particularly interesting because of its 16 GB of dedicated memory and potential usefulness as a compute accelerator.
+
+Other DGFF generations may also be worth investigating, but differences in connector assignments, power delivery, firmware, and physical construction must be understood before compatibility can be assumed.
+
+## What We Have Established So Far
+
+The initial investigation focused on understanding how the RTX A4000 operates inside its original Dell workstation without modifying the hardware.
+
+The following capabilities have been observed or experimentally verified:
+
+- Standard PCI Express device enumeration.
+- NVIDIA graphics and audio multifunction enumeration.
+- Identification of the upstream Intel PEG10 PCIe controller.
+- PCIe 4.0 x8 link negotiation.
+- Agreement between NVIDIA-SMI and Windows PCIe device properties.
+- Successful NVIDIA driver initialization.
+- Successful CUDA context creation.
+- Bidirectional GPU memory transfers.
+- SHA-256 verification of transferred data.
+- Device memory fill and verification.
+- Successful compilation and execution of a custom PTX kernel.
+- Correct results across 8,192 integer calculations.
+- Successful cleanup of allocated CUDA resources.
+
+The discrete GPU also reported no active display in the telemetry samples taken before and after the CUDA tests.
+
+These results demonstrate that the module can perform general-purpose GPU computing within its original Dell host without an active NVIDIA display being reported in those samples.
+
+They do not yet demonstrate that the GPU can initialize or operate independently of the Dell motherboard.
+
+That distinction is important.
+
+### Observed PCIe Topology
+
+The reference workstation exposes the GPU through the following logical PCIe topology:
+
+    Intel PEG10 PCIe Controller
+    8086:9A01
+    0000:00:01.0
+        |
+        | PCIe 4.0 x8
+        |
+        +-- NVIDIA RTX A4000 Laptop GPU
+        |   10DE:24B7
+        |   0000:01:00.0
+        |
+        +-- NVIDIA High Definition Audio
+            10DE:228B
+            0000:01:00.1
+
+Although the GPU reports a maximum link capability of PCIe 4.0 x16, the observed connection is PCIe 4.0 x8.
+
+Whether this reflects the physical design of the DGFF interface, motherboard routing, GPU module routing, or another platform limitation remains an open question.
+
+## What Would a Desktop Adapter Require?
+
+The basic concept is to connect a DGFF GPU module to a conventional desktop PCI Express interface while providing everything the module requires to initialize and operate.
+
+Conceptually:
+
+    Desktop motherboard
+            |
+       PCIe interface
+            |
+    Experimental DGFF adapter
+            |
+       DGFF GPU module
+            |
+      Appropriate cooling
+
+    Supporting requirements:
+    - Power delivery
+    - Power sequencing
+    - Reference clock
+    - Reset and auxiliary signals
+    - Firmware initialization
+    - Driver compatibility
+
+This is a conceptual arrangement, not an electrical schematic or validated adapter design.
+
+The PCIe connection is only one part of the problem.
+
+We still need to understand the physical connectors, electrical assignments, supply voltages, initialization dependencies, cooling requirements, and any communication that occurs between the GPU and its original host.
+
+The ultimate objective would be an openly documented, reproducible adapter design that allows compatible DGFF modules to operate in conventional desktop or server hardware.
+
+If display output proves difficult to implement, independent CUDA compute operation alone would still be a valuable milestone.
 
 ## Existing Community Research
 
-Independent DGFF adapter research has already been undertaken
-by other members of the hardware engineering community.
+This is not the first attempt to investigate DGFF desktop compatibility.
+
+Other members of the hardware community have already put considerable effort into understanding earlier DGFF implementations and developing experimental adapters.
 
 Relevant projects include:
 
-- [DGFF Immobilizer](https://github.com/a-little-wifi/dgff-immobilizer)
-- [DGFF GPU Adapter](https://github.com/wszeto9/DGFF-GPU-Adapter)
+- [DGFF Immobilizer by a-little-wifi](https://github.com/a-little-wifi/dgff-immobilizer)
+- [DGFF GPU Adapter by wszeto9](https://github.com/wszeto9/DGFF-GPU-Adapter)
 
-These projects provide useful preliminary research into DGFF
-connector characterization and desktop PCIe adapter development.
+These projects are valuable starting points, particularly for connector characterization, PCB design, and understanding earlier DGFF hardware.
 
-The current project seeks to complement existing research through
-experimental characterization of Ampere-generation DGFF hardware,
-reproducible software testing, and collaborative documentation.
+This repository is not intended to compete with or replace their work.
 
-Compatibility between different DGFF hardware generations must
-not be assumed.
+Instead, the intention is to complement existing research by collecting reproducible evidence from Ampere-generation hardware and investigating differences that may exist between DGFF generations.
 
-Existing projects and their contributors are credited in the
-research reference catalog.
+Where possible, collaboration with existing researchers is encouraged.
+
+Additional manufacturer documentation, comparative modular GPU research, and community observations are collected here:
+
+[Existing DGFF Research and Technical References](docs/references/existing-research.md)
+
+External designs and findings must be evaluated against the specific hardware generation being investigated. Earlier DGFF adapter designs should not be assumed electrically compatible with Ampere-generation modules.
 
 ## Documentation and Resources
 
-### Research
+### Research Documentation
 
 | Document | Description |
 |---|---|
-| [Precision 7760 Reference Baseline](docs/platforms/precision-7760/baseline.md) | Experimentally observed hardware specifications, PCIe topology, firmware and CUDA validation |
-| [Existing DGFF Research](docs/references/existing-research.md) | Existing adapter projects, manufacturer documentation and community findings |
+| [Precision 7760 Reference Baseline](docs/platforms/precision-7760/baseline.md) | Hardware identifiers, PCIe topology, firmware, GPU specifications, and experimental CUDA results |
+| [Existing DGFF Research](docs/references/existing-research.md) | Existing adapter projects, manufacturer documentation, and community findings |
 
-### Reproducibility Tools
+### Reproducible Research Tools
+
+The tools used during the initial investigation are included so others can reproduce the experiments and compare their results.
 
 | Utility | Purpose |
 |---|---|
-| [Research Utility Guide](tools/README.md) | Requirements, supported hardware, execution instructions and result interpretation |
-| [Hardware Discovery](tools/hardware-discovery.ps1) | Platform identification, PCIe topology and GPU characterization |
+| [Research Utility Guide](tools/README.md) | Requirements, supported hardware, execution instructions, and result interpretation |
+| [Hardware Discovery](tools/hardware-discovery.ps1) | Platform identification, PCIe topology, firmware, and GPU characterization |
 | [CUDA Memory Validation](tools/cuda-memory-validation.ps1) | CUDA initialization and memory transfer integrity |
 | [CUDA Kernel Validation](tools/cuda-kernel-validation.ps1) | Custom PTX kernel execution and computational correctness |
 
-All three utilities have been initially qualified on the original
-Precision 7760 reference workstation.
+All three utilities have been initially qualified on the original Precision 7760 reference workstation.
 
-Broader hardware compatibility remains subject to independent
-testing and community validation.
+The hardware discovery utility is intended to support additional Dell Precision configurations containing a single NVIDIA GPU, although broader compatibility remains unverified.
 
-### Community Participation
+The current CUDA validation scripts retain the original reference platform restrictions.
+
+Please review the utility documentation and source code before running them.
+
+### Community Resources
 
 | Resource | Purpose |
 |---|---|
-| [Submit Research Findings](https://github.com/MarsRedux/Dell-DGFF-Ampere-Research/issues/new/choose) | Share hardware measurements, experimental results or technical questions |
-| [Contribution Guidelines](CONTRIBUTING.md) | Evidence standards, submission procedures and contributor expectations |
-| [Licensing Policy](LICENSING.md) | Open-source software, documentation and future hardware licensing |
+| [Submit Research Findings](https://github.com/MarsRedux/Dell-DGFF-Ampere-Research/issues/new/choose) | Share measurements, experiments, questions, or observations |
+| [Contribution Guidelines](CONTRIBUTING.md) | Information about contributing to the project |
+| [Licensing Policy](LICENSING.md) | Software, documentation, and future hardware licensing |
 | [Security Policy](SECURITY.md) | Responsible disclosure and executable contribution requirements |
 | [Research Disclaimer](DISCLAIMER.md) | Experimental limitations and hardware safety |
-| [MIT License](LICENSE) | Software reuse, modification and redistribution permissions |
+| [MIT License](LICENSE) | Software reuse, modification, and redistribution rights |
 
-## Open Research Commitment
+## Where Help Is Needed Most
 
-This project is intended to remain freely accessible to everyone.
+The following areas would benefit considerably from community involvement.
 
-No donations, royalties, sponsorships, participation fees, or
-monetary compensation are requested.
+### Connector Identification
 
-Independent contributions, corrections, experimental findings,
-negative results, and engineering proposals are welcome.
+Identifying the manufacturer, model, pitch, dimensions, and pin count of the connectors used on Precision 7X60 DGFF modules.
 
-The objective is to build shared technical knowledge that benefits
-the hardware repair, reuse, and computing communities.
+If you recognize one of these connectors or have access to a relevant datasheet, that information alone could be extremely useful.
 
-Contributors retain ownership of their original work and receive
-attribution under the applicable project licenses.
+### PCB and Motherboard Research
 
-Commercial and noncommercial use is permitted under the applicable
-license terms.
+High-resolution photographs, component identification, board revision comparisons, and documented observations from damaged or retired hardware.
 
-Future original hardware designs are intended to use reciprocal
-open hardware licensing to help keep distributed design improvements
-accessible to the community.
+A nonfunctional motherboard or GPU module may still provide valuable research evidence.
+
+### PCI Express Routing
+
+Understanding how PCIe lanes, reference clocks, reset signals, and related connections are routed through the DGFF interface.
+
+We are particularly interested in establishing why the Precision 7760 reference GPU operates at x8 despite reporting x16 capability.
+
+### Power Delivery
+
+Understanding which electrical supplies the module requires, how those supplies are delivered, and whether the original motherboard controls any part of the startup sequence.
+
+Software-reported power limits are available, but they do not establish physical electrical requirements.
+
+### Firmware and Initialization
+
+Determining whether the GPU can initialize through a conventional PCIe host or whether it depends on Dell-specific firmware, embedded controller communication, or other platform behavior.
+
+### Mechanical and Thermal Design
+
+Developing an understanding of the module dimensions, mounting requirements, cooling interfaces, and physical constraints that would affect a future adapter.
+
+### Additional Working Reference Systems
+
+Comparable data from other Precision owners would be valuable, particularly from systems equipped with RTX A3000 or RTX A5000 DGFF modules.
+
+Different motherboard revisions, GPU revisions, firmware versions, and operating systems may reveal important differences.
 
 ## Research Roadmap
 
@@ -163,10 +300,10 @@ accessible to the community.
 - [x] Platform identification
 - [x] GPU hardware identification
 - [x] PCIe endpoint characterization
-- [x] Upstream PCIe topology
+- [x] Upstream PCIe topology identification
 - [x] Auxiliary PCIe function identification
 - [x] CUDA initialization
-- [x] CUDA memory integrity validation
+- [x] GPU memory integrity validation
 - [x] Custom compute kernel validation
 - [x] Initial reference documentation
 - [x] Add reproducibility tools to repository
@@ -175,12 +312,12 @@ accessible to the community.
 
 ### Phase 2 - Existing Research and Documentation
 
-- [x] Manufacturer documentation (initial review)
-- [x] Existing DGFF adapter projects (initial review)
+- [x] Initial manufacturer documentation review
+- [x] Initial review of existing DGFF adapter projects
 - [x] Initial community research reference catalog
 - [ ] GPU module revision catalog
 - [ ] Connector manufacturer identification
-- [ ] Publicly available component datasheets
+- [ ] Component datasheet collection
 - [ ] Existing board-level research
 - [ ] Cross-generation DGFF compatibility matrix
 - [ ] Collaboration with existing DGFF researchers
@@ -217,152 +354,143 @@ accessible to the community.
 - [ ] Host initialization requirements
 - [ ] Independent Windows driver compatibility
 - [ ] Linux driver compatibility
-- [ ] Independent compute initialization
+- [ ] Independent CUDA initialization
 - [ ] Standalone headless operation
 
-### Phase 6 - Desktop Adapter Feasibility
+### Phase 6 - Desktop Adapter Development
 
-- [ ] Consolidated electrical requirements
-- [ ] Power delivery requirements
-- [ ] PCIe signal integrity requirements
-- [ ] Thermal design requirements
+- [ ] Consolidate verified electrical requirements
+- [ ] Establish power delivery requirements
+- [ ] Establish PCIe signal integrity requirements
+- [ ] Establish thermal design requirements
 - [ ] Preliminary adapter design
 - [ ] Independent engineering review
-- [ ] Prototype validation
-- [ ] Sustained compute stability
+- [ ] Prototype development
+- [ ] Initial PCIe enumeration outside the original host
+- [ ] Independent NVIDIA driver initialization
+- [ ] Independent CUDA functional validation
+- [ ] Sustained compute stability testing
 - [ ] Multi-GPU validation
-- [ ] Reproducible open hardware design documentation
+- [ ] Publish reproducible open hardware designs
+- [ ] Evaluate total adapter and deployment costs
 
-Completed roadmap entries represent the specific documented work
-performed to date, not exhaustive validation of an entire research
-category.
+Completed entries represent the specific documented work performed so far. They do not imply that an entire research category has been exhaustively validated.
 
-## Community Contributions
+The roadmap may change as new information becomes available.
 
-Contributions are welcome from individuals of all experience levels,
-including those with backgrounds in:
+## How to Contribute
 
-- Dell mobile workstation hardware
-- PCB reverse engineering
-- PCI Express signal integrity
-- Electrical engineering
-- GPU board-level repair
-- Connector identification
-- Embedded systems
-- Firmware analysis
-- CAD and PCB design
-- Thermal engineering
-- Linux and NVIDIA driver development
-- Technical documentation
-- Hardware repair and reuse
+You do not need to be an electrical engineer, programmer, or professional hardware technician to contribute.
 
-Particularly valuable contributions include original PCB photographs,
-verified measurements, connector identification, component datasheets,
-reproducible experiments and documented negative results.
+If you have information that might help, it is welcome.
 
-Professional engineering credentials are not required to participate.
+Examples of useful contributions include:
 
-Even small observations, corrections, or relevant references may
-help resolve larger engineering questions.
+- Original photographs of DGFF GPU modules.
+- Photographs of damaged or retired Dell motherboards.
+- Connector identification.
+- Dell GPU and motherboard part numbers.
+- Mechanical measurements.
+- Documented electrical observations.
+- Relevant component datasheets.
+- Publicly accessible technical references.
+- Firmware and driver observations.
+- Reproducible CUDA test results.
+- Comparisons between different DGFF generations.
+- Corrections to existing documentation.
+- Experimental adapter designs.
+- Failed experiments and negative results.
 
-### How to Participate
+Knowing that something does not work can be just as useful as discovering something that does.
 
-1. Review the existing research documentation.
-2. Submit findings or technical questions through GitHub Issues.
-3. Fork the repository if you wish to propose documentation or
-   software changes.
-4. Submit a pull request containing the proposed changes and
-   supporting evidence.
-5. Participate in the technical review process where necessary.
+### Submit an Issue
 
-Direct write access to the primary repository is not required.
+If you have a finding, question, observation, or idea, the easiest way to participate is through GitHub Issues.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed submission
-requirements and research evidence standards.
+[Submit a Research Finding or Technical Question](https://github.com/MarsRedux/Dell-DGFF-Ampere-Research/issues/new/choose)
 
-### Current Research Priorities
+You do not need to have a complete solution before contributing.
 
-Community assistance is particularly valuable in the following areas:
+### Submit a Pull Request
 
-- Identifying the connector manufacturers and part numbers used
-  in Precision 7X60 DGFF hardware.
-- Determining whether the observed PCIe x8 connection reflects
-  physical motherboard or GPU module routing.
-- Identifying electrical and mechanical differences between
-  earlier DGFF implementations and Ampere-generation modules.
-- Documenting GPU power delivery and initialization dependencies.
-- Collecting comparable reference data from RTX A3000, A4000,
-  and A5000 DGFF configurations.
-- Evaluating existing adapter research for potential applicability
-  to Ampere-generation hardware.
+If you would like to improve the documentation, add research tools, or contribute technical material directly:
 
-These are unresolved engineering questions, not established
-electrical specifications.
+1. Fork this repository.
+2. Create a branch in your fork.
+3. Make your proposed changes.
+4. Include the evidence supporting those changes.
+5. Submit a pull request.
 
-## Evidence Standards
+Contributions are reviewed before being merged into the primary repository.
 
-Research findings should be classified as:
+This keeps the research organized and helps prevent unverified claims from being mistaken for established electrical specifications.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for additional information.
+
+## Research and Evidence Standards
+
+Because the eventual goal involves connecting expensive electronic hardware to systems it was not originally designed for, accuracy matters.
+
+Throughout this repository, findings should be distinguished using the following classifications:
 
 | Classification | Meaning |
 |---|---|
 | VERIFIED | Directly observed or experimentally reproduced |
 | DOCUMENTED | Supported by identifiable manufacturer documentation |
 | DERIVED | Calculated or inferred from established evidence |
-| HYPOTHESIS | Plausible but not experimentally verified |
+| HYPOTHESIS | Plausible explanation that has not been experimentally verified |
 | UNKNOWN | Insufficient evidence to establish a conclusion |
 
-External community reports should be identified as such until
-independently verified.
+External community reports should be identified as such until independently verified.
 
-Unsuccessful experiments and negative findings are valuable research
-evidence and should be documented.
+When possible, document the relevant hardware revision, test conditions, equipment, methodology, and limitations.
 
-Please distinguish direct observations from engineering deductions
-and unverified hypotheses.
+Nobody is expected to know everything.
 
-Do not submit personal information, credentials, device serial numbers,
-proprietary material that cannot lawfully be redistributed, or
-unverified electrical pinouts presented as established facts.
+It is better to identify an uncertainty than to present an assumption as an electrical fact.
 
-## Reproducibility
+## Privacy and Responsible Research
 
-Research utilities and documented test procedures are intended to
-allow independent contributors to reproduce the project's findings.
+Before submitting photographs, diagnostic output, or other research material, remove any unnecessary personal or sensitive information.
 
-When submitting experimental results, identify the relevant hardware
-configuration, firmware versions, operating system, driver version,
-test methodology, and known limitations.
+This includes:
 
-Successful results on one hardware configuration do not guarantee
-equivalent behavior on another configuration.
+- Hardware serial numbers and service tags.
+- Personal email addresses.
+- Usernames and private filesystem paths.
+- Network information.
+- Authentication credentials.
+- Confidential or unauthorized third-party material.
 
-See the [Research Utility Guide](tools/README.md) for supported
-configurations, execution requirements, privacy safeguards,
-and result interpretation.
+Please share only information that is relevant to the research and that you have permission to distribute.
 
-## Safety
+Do not upload proprietary schematics, firmware, or other copyrighted material unless you have the necessary redistribution rights.
 
-DGFF connector pinouts, power requirements, and initialization
-dependencies have not yet been established by this project.
+Publicly accessible manufacturer documentation can generally be referenced through links.
 
-Incorrect electrical connections may permanently damage GPU modules,
-motherboards, power supplies, or other equipment.
+## Hardware Safety
 
-No experimental wiring or energized probing should be attempted
-solely on the basis of unverified information in this repository.
+This project does not currently provide a verified DGFF connector pinout or a proven desktop adapter.
 
-Software-reported GPU power parameters must not be interpreted
-as verified connector ratings or electrical supply requirements.
+Incorrect electrical connections can permanently damage a GPU module, motherboard, power supply, or other equipment and may create a risk of fire or personal injury.
 
-Experimental hardware development requires appropriate equipment,
-technical judgment, and independent engineering verification.
+Do not assume that physically similar DGFF connectors have identical electrical assignments.
 
-Review all executable contributions before running them.
+Do not interpret software-reported GPU power parameters as established connector ratings or supply voltage requirements.
 
-See [DISCLAIMER.md](DISCLAIMER.md) and [SECURITY.md](SECURITY.md)
-for additional information.
+Experimental electrical work requires appropriate equipment, technical judgment, and independent verification.
 
-## Licensing
+All executable contributions should be reviewed before being run.
+
+See [DISCLAIMER.md](DISCLAIMER.md) and [SECURITY.md](SECURITY.md) for additional information.
+
+## Open Source and Licensing
+
+The intention is for this research to remain freely accessible.
+
+No donations, sponsorships, royalties, or monetary compensation are requested.
+
+Contributors retain ownership of their original work and receive attribution under the applicable licenses.
 
 | Material | License |
 |---|---|
@@ -371,36 +499,27 @@ for additional information.
 | Future eligible original hardware designs | Intended CERN-OHL-S-2.0 |
 | Third-party material | Respective owner's applicable terms |
 
-The future hardware license will be formally applied when original
-hardware designs are introduced into the repository.
+Commercial and noncommercial use is permitted under the applicable license conditions.
 
-No completed adapter design is currently represented as licensed
-open hardware.
+If someone eventually develops a commercially manufactured adapter based on appropriately licensed project research, that would not be contrary to the purpose of this project.
 
-See [LICENSE](LICENSE) and [LICENSING.md](LICENSING.md) for details.
+The important thing is that the community continues to have access to the original research and that future hardware designs licensed under reciprocal terms remain available as required by those terms.
 
-## Independence
+The intended hardware license will be formally applied when original adapter designs are introduced into the repository.
 
-This project is independently maintained and is not affiliated with,
-endorsed by, or sponsored by Dell Technologies, NVIDIA, CERN,
-or any other hardware manufacturer or organization.
-
-All trademarks belong to their respective owners.
-
-External projects and publications remain the work of their
-respective authors.
+See [LICENSE](LICENSE) and [LICENSING.md](LICENSING.md) for additional information.
 
 ## Project Status
 
-Active exploratory research.
+This is an active, early-stage hardware research project.
 
-| Research milestone | Status |
+| Milestone | Status |
 |---|---|
 | Original host hardware characterization | Completed |
 | PCIe topology identification | Completed |
 | Basic CUDA memory validation | Completed |
 | Custom CUDA kernel validation | Completed |
-| Reproducibility utilities | Available in repository |
+| Reproducibility utilities | Available |
 | Initial existing research review | Completed |
 | Independent community replication | Pending |
 | Mechanical characterization | Pending |
@@ -408,11 +527,30 @@ Active exploratory research.
 | Standalone desktop initialization | Unverified |
 | Functional desktop adapter | Not demonstrated |
 
-A working independent desktop PCIe adapter has not yet been
-demonstrated by this project.
+A working independent desktop PCIe adapter has not yet been demonstrated by this project.
 
-The long-term objective is to make DGFF hardware better understood,
-more repairable, more reusable, and potentially accessible for
-affordable independent computing applications.
+## Independence
 
-All constructive contributions are welcome.
+This project is independently maintained and is not affiliated with, endorsed by, or sponsored by Dell Technologies, NVIDIA, CERN, or any other hardware manufacturer or organization.
+
+Manufacturer names and product identifiers are used for hardware identification and research purposes.
+
+External projects and publications remain the work of their respective authors.
+
+## Looking Ahead
+
+There is a substantial amount of capable computing hardware sitting in retired laptops, damaged workstations, repair shops, and secondary-market inventories.
+
+Some of that hardware may have years of useful life remaining, but proprietary interfaces make repurposing it difficult.
+
+If we can collectively understand those interfaces, we may be able to turn hardware that would otherwise remain unused into practical desktop GPU accelerators.
+
+That could make capable computing hardware more accessible to people who cannot justify the cost of conventional high-end GPUs.
+
+I cannot promise that this project will result in a working adapter. There may be electrical, firmware, or economic limitations that ultimately make it impractical.
+
+But I believe the idea is worth investigating.
+
+If enough people contribute their knowledge, experience, measurements, and ideas, we may be able to accomplish something that none of us could easily accomplish alone.
+
+Let's see if we can get laptop GPUs running in desktops.
