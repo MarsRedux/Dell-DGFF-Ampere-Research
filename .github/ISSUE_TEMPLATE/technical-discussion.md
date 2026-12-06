@@ -1,4 +1,3 @@
-
 ---
 name: Technical Question or Research Proposal
 about: Ask questions, propose experiments, or discuss DGFF research.
