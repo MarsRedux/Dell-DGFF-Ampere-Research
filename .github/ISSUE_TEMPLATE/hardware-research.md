@@ -1,4 +1,3 @@
-
 ---
 name: Hardware Research Submission
 about: Submit DGFF hardware findings, measurements, or compatibility observations.
